@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Une surprise pour toi 🌸</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&family=Poppins:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500;1,600&family=Poppins:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cv"></canvas>
+<button id="skip"></button>
+<button id="mute" style="display:none">🔊</button>
+
+<div class="scr on" id="s0"><div id="big"></div></div>
+ 
+<div class="scr" id="s1">
+  <div class="pw">
+    <div class="photo" id="hero"><span id="heroPh">🌸</span></div>
+    <img class="f" src="sticker1.png" alt="" style="right:-18px;top:-20px;width:89px">
+    <img class="f" src="sticker2.png" alt="" style="left:-3rem;top:36%;animation-delay:.6s">
+    <img class="f" src="sticker3.png" alt="" style="right:-4rem;bottom:18%;animation-delay:1.1s">
+    <img class="f" src="sticker4.png" alt="" style="left:-3rem;bottom:-3rem;width:89px;animation-delay:.3s">
+    <img class="f" src="sticker5.png" alt="" style="left:2rem;top:-30px;width:89px;animation-delay:1.5s">
+  </div>
+  <button class="btn" onclick="go('s1b')">Suite ♡</button>
+</div>
+
+<div class="scr" id="s1b">
+  <div class="msg" id="hello" style="font-size:clamp(26px,8vw,40px)"></div>
+  <div class="card" id="heroMsg"></div>
+  <button class="btn" onclick="go('s2')">Suite ♡</button>
+</div>
+
+<div class="scr" id="s2">
+  <div class="msg">Une petite boîte pour toi…</div>
+  <div id="gift" onclick="openGift()"><img src="sticker-boite.png" alt=""></div>
+  <div class="msg" style="font-size:18px">Touche la boîte</div>
+</div>
+
+<div class="scr" id="s3">
+  <div class="msg" id="q3">Que veux-tu découvrir ?</div>
+  <div class="opts">
+    <div class="opt" id="o-book" onclick="startBook()"><span>📖</span>Le livre</div>
+    <div class="opt" id="o-aud" onclick="startAudio()"><span>🎧</span>Les audios</div>
+  </div>
+  <button class="btn" id="toL" style="display:none" onclick="toLetters()">Les messages de mes proches ♡</button>
+</div>
+
+<div class="scr" id="s4">
+  <button class="back" onclick="go('s3');refresh3()">‹ Retour</button>
+  <div class="card" id="bookMsg"></div>
+  <div id="book" onclick="tapBook(event)"></div>
+  <div style="display:flex;gap:12px"><button class="btn" id="bp" onclick="flipTo(-1)">‹</button><button class="btn" id="bn" onclick="flipTo(1)">Ouvrir</button></div>
+</div>
+
+<div class="scr" id="s5">
+  <button class="back" onclick="go('s3');refresh3()">‹ Retour</button>
+  <div class="msg">Des voix qui t’aiment 🎧</div>
+  <div id="auds" style="display:flex;flex-direction:column;gap:12px;align-items:center"></div>
+  <button class="btn" onclick="after('audio')">Continuer ♡</button>
+</div>
+
+<div class="scr" id="s6">
+  <div class="msg" id="lfrom" style="font-size:22px"></div>
+  <div class="card" id="ltext"></div>
+  <button class="btn" id="ln" onclick="nextLetter()">Lettre suivante</button>
+</div>
+
+<div class="scr" id="s7">
+  <div id="heart"><div id="hi"></div></div>
+  <div class="msg" id="end"></div>
+</div>
+
+<script>
+// ====== À PERSONNALISER ======
+const DIR = "";
+const CFG = {
+  name: "BINETOU",
+  hello: "🌸",
+  heroMsg: "Parce que certaines personnes ne se fêtent pas seulement pour leur anniversaire… Elles se célèbrent pour tout ce qu’elles sont. Et toi, tu en fais partie. ❤️",
+  music: {
+    book: DIR + "son1.mp4",
+    heart: DIR + "son2.mp4"
+  },
+  heroPhoto: DIR + "fleur.jpeg",
+  media: [
+    { type: "image", src: DIR + "im1.jpeg" },
+    { type: "image", src: DIR + "im2.jpeg" },
+    { type: "video", src: DIR + "video1.mp4" },
+    { type: "video", src: DIR + "video4.mp4" },
+    { type: "video", src: DIR + "video3.mp4" },
+    { type: "image", src: DIR + "im3.jpeg" },
+    { type: "video", src: DIR + "video2.mp4" },
+    { type: "video", src: DIR + "video5.mp4" },
+    { type: "video", src: DIR + "video6.mp4" },
+  ],
+  bookTexts: ["Joyeux anniversaire Mme Honoré♡", "Joyeux anniversaire Binetou♡", "Joyeux anniversaire Mme Honoré♡"],
+  audios: [
+    { from: "XXXX", src: DIR + "kya.ogg" },
+    { from: "XXXX", src: DIR + "issa.ogg" },
+
+  ],
+  letters: [
+    { from: "De la part de Maghy", text: `Tanti Auguri a te ma Binette ❤️
+
+Qui aurait cru qu’une simple rencontre sur un groupe allait donner naissance à un lien aussi précieux ? Au départ, nous étions deux personnes qui ne se connaissaient pas, et aujourd’hui, tu es devenue bien plus qu’une amie : tu es ma sœur ma partenaire de crime, celle qui ne dit jamais non quand il s’agit de faire des bêtises 😂 Nos mille et un coups… mieux vaut que je ne raconte rien, sinon je risque de me démasquer 🤣
+
+(Mais notre épisode AIBD-Sarayi, lui, je vous prépare un story time ! Je vais tout raconter à tout le monde 😭😂)… 
+
+Je te souhaite une vie remplie de belles surprises Mvv❤️de réussite, d’amour sincère et de bonheur. Qu’Allah veille sur toi, protège ton cœur, t’accorde une longue vie pleine de santé et fasse de chaque épreuve une source de force et de chaque prière une réponse.
+
+J’espère que tu ne douteras jamais de ta valeur et que tu trouveras toujours autour de toi des personnes qui t’aiment aussi sincèrement que tu le mérites.
+
+Merci d’être toi, merci d’exister et merci de faire partie de ma vie.
+
+Je t’aime énormément, ma Binette. Que cette nouvelle année soit à la hauteur de la magnifique personne que tu es. ❤️` },
+    { from: "De la part de Khadija Mané", text: `On s’est connus de façon très inattendue mais t’es devenue ma soeur tellement on est en accord sur beaucoup de choses. Ta gentillesse ton rire et ton authenticité ont fait que je puisses te considérer dans ma vie car t’es une vraie. Merci pour ton soutien d’être toujours là de m’agacer parfois mais saches que je t’aime comme ça. 
+I love you so so much❤️❤️❤️🫶🏾` }, 
+
+    { from: "De la part de Khadija Gueye", text: `Joyeux anniversaire ma belle ! ❤️
+Je suis vraiment contente de t’avoir rencontrée. Ça ne fait pas très longtemps qu’on se connaît, mais je trouve qu’on est très vite devenues proches. J’aime bien le lien qu’on a créé, nos discussions, nos histoires qu’on se raconte et cette facilité qu’on a à échanger.
+Tu es une fille avec un très bon cœur, et je pense que c’est quelque chose qui te caractérise vraiment. Tu es bienveillante, attentionnée et sincère. Et je crois que c’est justement ce qui m’a donné envie de me rapprocher de toi.
+Je ne suis pas forcément la personne qui sait facilement exprimer son affection ou faire de grandes déclarations, mais sache que je sais reconnaître les personnes qui ont une belle place dans ma vie. Et toi, tu en fais partie. J’ai trouvé en toi une personne avec qui je me sens bien, quelqu’un de simple, de sincère et surtout facile à vivre.
+
+Je te considère vraiment comme une sœur et j’espère qu’on aura encore beaucoup de moments à partager. J’espère qu’on continuera à se raconter nos vies, à rire, à se soutenir et à créer de beaux souvenirs. Et surtout, qu’on gardera toujours cette bienveillance qui a fait naître notre amitié.
+
+Je te souhaite tout le bonheur du monde, beaucoup de réussite, de paix et surtout de voir tes souhaits se réaliser. Qu’Allah te préserve, te protège et t’accorde tout ce qu’il y a de meilleur.
+
+Profite bien de ta journée, ma belle. Tu mérites tout l’amour qu’on peut te donner. ❤️
+
+Ta copine qui t’aime d’amour ❤️`
+    },
+
+    { from: "De la part de Haleyna", text: `Joyeux anniversaire ma chérie ! ❤️🥳 Je te souhaite beaucoup de bonheur, de réussite et surtout une année remplie de belles choses. Que tous tes projets se réalisent et que la vie te réserve de merveilleuses surprises. Profite bien de ta journée, amuse-toi et prends soin de toi. Je te souhaite sincèrement le meilleur pour cette nouvelle année. Tu es une belle personne !Gros bisous ! ❤️`},
+  
+    { from: "De la part de Aïta ❤️🫶🏽", text: `Joyeux anniversaire Mme honoré 🤣❤️
+
+Je te souhaite tout le bonheur du monde, parce que tu mérites sincèrement de belles choses. Que cette nouvelle année de ta vie soit remplie de réussite, de santé, d’amour et surtout de moments qui te feront sourire.
+
+Je veux que tu saches que tu es une personne précieuse et que je suis reconnaissante de t’avoir dans ma vie. Garde toujours cette belle personne que tu es, ton sourire et ta façon d’apporter de la joie autour de toi.
+
+Je prie pour que tous tes vœux se réalisent et que la vie te réserve encore plus beau que ce que tu espères. Profite pleinement de ta journée, tu mérites d’être célébrée.
+
+Je t’aime fort ! ❤️
+
+Avec tout mon amour`},
+
+    { from: "De la part de Maadou", text: `Qui aurait cru qu’un simple unboxing d’appareil photo allait me permettre de faire la plus belle rencontre de mon année 2026 ? 😂❤️
+
+Tout est parti de cet appel avec Badara, qui voulait simplement nous montrer son Canon G7x🤣. Puis il y a eu ce fameux groupe Snap, les premières discussions et, sans même qu’on s’en rende compte, on est devenus inséparables. Depuis février, il ne se passe pratiquement pas une journée sans qu’on se parle, du matin au soir, à se raconter nos vies, à rigoler pour rien et à partager les moindres détails de nos journées.
+
+Je crois que t’accorder une place dans ma vie s’est fait tellement naturellement. Badara est un ami qui m’est particulièrement cher, et tout ce qui touche à Badara me touche également. Mais au-delà de ce lien qui nous a réunis, j’ai appris à te connaître, à t’apprécier et à t’aimer pour la personne que tu es. Aujourd’hui, notre amitié a sa propre histoire.
+
+J’aime cette complicité qu’on a développée, cette manière que tu as de m’impliquer dans tout ce que tu entreprends, dans tes projets, tes préparatifs, tes décisions… Même quand tu as un événement, tant qu’on n’a pas validé ta tenue ensemble, le dossier n’est pas encore bouclé. 😂 Ce sont peut-être de petits détails, mais ils témoignent de la place qu’on occupe dans la vie de l’autre. Et comme si le destin avait voulu nous rapprocher davantage, il fallait même qu’on ait Mbour et Kaolack en commun.
+
+En quelques mois seulement, tu es passée d’une simple connaissance à une véritable sœur. Tu fais partie de ces personnes qu’on n’avait pas prévu de rencontrer, mais dont on finit par ne plus imaginer le quotidien sans elles. Et s’il y a bien une chose pour laquelle je suis reconnaissant envers cette année 2026, c’est de t’avoir mise sur mon chemin (avec Marie et Aissatou) .
+
+En ce jour si spécial, je te souhaite tout le bonheur du monde. Qu’Allah te préserve, te comble de Ses bienfaits, t’accorde une longue vie en bonne santé et réalise même les vœux que tu gardes secrètement dans ton cœur. Que cette nouvelle année de ta vie soit remplie de réussite, d’amour avec PapaHonoré, de sérénité et de belles surprises. Tu mérites sincèrement toutes les belles choses que la vie peut offrir.
+
+J’espère qu’on gardera cette complicité pendant encore de très longues années, qu’on continuera à se raconter nos vies, à rire de nos bêtises et à être présents l’un pour l’autre à chaque étape de nos vies.
+
+Joyeux anniversaire à ma plus belle rencontre de 2026, mon amie, ma sœur de cœur. Je t’aime énormément et je remercie le hasard, Badara et surtout son fameux appareil photo de nous avoir réunis. 😂❤️`},
+
+   { from: "De la part de Yakham sow", text: `À ma DJANDJOUPROMAX 
+
+Qui aurait cru qu’une simple rencontre sur les réseaux sociaux, au hasard d’un jour, allait donner naissance à une aussi belle relation ? Certainement pas moi ! Et pourtant, aujourd’hui, tu occupes une place tellement importante dans ma vie que j’ai parfois du mal à réaliser que tout ça est parti d’une simple connaissance virtuelle.
+Tu es devenue bien plus qu’une amie, tu es cette sœur que la vie a mise sur mon chemin sans prévenir. Celle dont je ne fais presque rien sans avoir l’aval, celle avec qui je partage mes joies, mes peines, mes histoires et même mes petites folies. 
+J’aime ta sincérité, ta gentillesse, ton côté adorable, mais aussi cette petite folie qui te caractérise et qui fait tout ton charme. Sans oublier ton petit côté peste, évidemment ! Mais bon, on ne va pas se mentir, on se comprend très bien sur ce terrain-là. 
+Tu ne te rends peut-être pas compte de la place que tu as prise dans mon quotidien. Nos conversations, nos délires, nos fous rires derrière nos écrans… Je crois que je pourrais passer des heures à discuter avec toi sans jamais m’en lasser. Tu fais partie de ces personnes avec qui on peut être totalement soi-même, sans filtre et sans avoir peur d’être jugée.Tu as été là dans les moments les plus sombres de ma vie et sans t’en rendre compte tu fais partie de ceux qui m’ont aider à me relever .
+Je suis reconnaissante que le hasard ait décidé de te mettre sur mon chemin. Parce qu’au-delà de la distance des écrans et de tout ce qui aurait pu faire de nous de simples connaissances, on a réussi à construire quelque chose de vrai. Et ça, je le chéris énormément.
+Pour ton anniversaire, je veux simplement te souhaiter tout ce qu’il y a de plus beau dans cette vie. Je te souhaite le bonheur sous toutes ses formes, la santé, la réussite, la paix du cœur, des opportunités magnifiques et la réalisation de tous tes rêves, même ceux que tu n’oses pas encore exprimer. Je souhaite que la vie soit aussi douce avec toi que tu sais l’être avec les personnes qui t’entourent. Que Dieu t’accorde tout ce que ton cœur désire et bien plus encore, parce que tu mérites sincèrement le meilleur.
+Merci d’être toi, merci pour ta présence, pour nos délires, pour ta sincérité et pour cette belle complicité qu’on a construite.
+
+Heureux anniversaire ma Djandjou préférée ! 
+Ne change surtout pas (bon, essaie quand même de calmer un peu ton côté peste… mais je sais que je t’en demande trop ). Sache que je t’aime énormément et que je suis heureuse de t’avoir dans ma vie.
+À notre amitié, à nos interminables discussions, à nos fous rires et à tous les souvenirs qu’il nous reste encore à créer. Je t’aime ma sœur !
+`},
+
+     { from: "De la part de Mamichou", text: `À ma sœur de toujours💕
+
+Certaines histoires commencent bien avant qu’on en ait conscience, et la nôtre en fait partie. Nos parents se connaissaient avant notre naissance, et depuis, nous avons grandi côte à côte, partagé nos joies, nos peines, nos secrets et construit un lien que les années n’ont fait que renforcer.
+
+Tu es bien plus qu’une amie, tu es ma sœur, ma confidente, une partie de mon histoire. Je ne sais pas ce que l’avenir nous réserve, mais je sais que je veux te voir dans toutes les belles pages qui nous restent à écrire, et continuer à voir nos vies et nos familles grandir ensemble.
+
+Je t’aime plus que les mots ne pourront jamais le dire. Joyeux anniversaire, ma personne. Que Dieu nous garde toujours l’une pour l’autre❤️❤️❤️❤️❤️❤️`
+
+     },
+
+     {from: "De la part de Soda", text: `Joyeux anniversaire, Binette Badiane ma grande sœur adorée. Une personne qui sait m'écouter lorsque je lui confie mes problèmes qui me conseille tout le temps qui me souhaite toujours le meilleur et qui se réjouit de mes réussites et de mes rêves.
+Je prie uniquement pour que Dieu te récompense à la hauteur de ton bon cœur qu'Il te préserve jusqu'à ce que nous voyions nos petits enfants grandir ensemble.
+Je t'aime. ❤️`},
+
+     {from:"De la part de Monika", text:`ma binette ma sœur mon petit cadeau de la vie
+Joyeux anniversaire ma vie❤️
+Franchement je ne sais même pas par où commencer tellement j’ai de choses à dire sur toi. C’est fou de se dire qu’on ne se connaît pas depuis si longtemps et pourtant j’ai l’impression que tu fais partie de ma vie depuis des années Comme quoi certaines personnes n’ont pas besoin de beaucoup de temps pour prendre une place énorme dans notre cœur
+Je veux profiter de cette journée pour te dire à quel point je suis reconnaissante de t’avoir dans ma vie Tu es l’une des rares personnes avec qui je peux être entièrement moi même parler de tout et de rien raconter mes histoires mes problèmes de couple mes joies comme mes peines sans jamais avoir peur d’être jugée Tu as toujours été sincère avec moi tu ne m’as jamais fait sentir qu’il fallait me méfier de toi et tu as toujours eu les bons mots les bons conseils et la bonne intention
+Et crois moi une amitié comme la nôtre ce n’est pas quelque chose que je prends à la légère Je sais que je peux compter sur toi et j’espère que tu sais que tu peux compter sur moi exactement de la même manière Je ne sais pas comment tu as réussi à devenir aussi importante pour moi en si peu de temps, mais je remercie vraiment la vie de t’avoir mise sur mon chemin
+Je ne te considère même plus comme une simple copine tu es devenue une sœur une vraie Une personne que j’ai envie de garder dans ma vie de voir évoluer réussir être heureuse et accomplir toutes les belles choses dont elle rêve
+Je prie pour que cette nouvelle année t’apporte tout ce que ton cœur désire 
+Ne change jamais cette belle personne que tu es Merci pour ta sincérité ta présence tes conseils nos discussions interminables et surtout merci d’être toi 
+Je t’aime énormément mon bébé  et si je devais refaire certaines rencontres dans ma vie je choisirais encore de te rencontrer
+Joyeux anniversaire ma sœur que notre amitié dure encore et encore❤️❤️`},
+
+    { from: "", text: `Joyeux anniversaire à la plus belle 😻 avant tout je te souhaite une très longue et belle vie 💃🥰malgre la distance et les chemins differents que la vie nous fait prendre tu garderas toujours une place spéciale dans mon coeur 💓.Depuis notre enfance tu fais partie mon histoire et on n’a eu à faire beaucoup de bêtises ensemble je suis tellement heureuse de t’avoir dans ma vie
+Saches que je t’aime énormément et que rien ne changera l’affection que j’ai pour toi et que peu importe la distance tu resteras toujours ma sœur d’amour ❤️🥹
+Que Dieu te gardes et t’accorde tout le bonheur du monde mon petit cœur💕 🫶🎂`},
+
+     {from: "Your Bestfriend BADARA🫶🏾🤍", text: `Depuis notre première rencontre, j'ai cru que ce n'était qu'une belle conversation. 
+Puis est venue une deuxième fois et une troisième envie de te revoir. C'est là que j'ai compris qu'il ne s'agissait pas d'une simple sympathie mais de quelque chose de bien plus fort.🥲
+Tu as apporté une lumière dans ma vie une chaleur qui ne ressemble à rien d'autre. 
+À tes côtés le temps prend une autre dimension chaque instant partagé laisse une trace apaisante. Petit à petit sans que je cherche à le forcer ce que j'éprouve a franchi la frontière de l'amitié pour devenir un amour sincère.
+Merci pour tout c’est rare de trouver une copine une sœur comme toi avec qui partager les rires les doutes les rêves et les instants de silence en toute sincérité.❤️
+C’est une bénédiction rare.🫶🏾
+Merci d’etre cette oreille toujours attentive et cette âme si belle qui illumine le quotidien de tous ceux qui ont la chance de la croiser niak la am woroul.
+Ta gentillesse et ta bienveillance m'inspirent chaque jour !
+contint de briller comme tu le fais !Je veux que tu saches que si pour toi la vie devient trop dure tu as encore le droit de m’appeler de me raconter tous tes problèmes sache que je serai toujours là à tes côtés❤️`}
+  ],
+  end: "We love u ♡"
+};
+// =============================
+const $ = id => document.getElementById(id);
+
+function renderMedia(item, ph) {
+  if (!item || !item.src) return ph;
+  if (item.type === "video") {
+    return `<video src="${item.src}" autoplay loop muted playsinline style="width:100%;height:100%;object-fit:cover;display:block"></video>`;
+  }
+  return `<img src="${item.src}" alt="">`;
+}
+
+const cv = $('cv'), cx = cv.getContext('2d');
+let W, H, mode = 'rain', cols = [], stars = [];
+function size() {
+  W = cv.width = innerWidth; H = cv.height = innerHeight;
+  cols = Array(Math.ceil(W / 16)).fill(0).map(() => Math.random() * H / 16);
+  stars = Array.from({ length: 130 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.4 + .3, p: Math.random() * 6 }));
+}
+addEventListener('resize', size); size();
+
+function draw(t) {
+  if (mode === 'rain') {
+    cx.fillStyle = 'rgba(7,11,26,.12)'; cx.fillRect(0, 0, W, H); cx.font = '14px monospace';
+    cols.forEach((y, i) => {
+      const c = String.fromCharCode(0x30A0 + Math.random() * 60);
+      cx.fillStyle = Math.random() > .9 ? '#fff5fa' : '#f8bbd9';
+      cx.fillText(c, i * 16, y * 16);
+      cols[i] = y * 16 > H && Math.random() > .97 ? 0 : y + 1;
+    });
+  } else {
+    cx.fillStyle = '#070b1a'; cx.fillRect(0, 0, W, H);
+    stars.forEach(s => {
+      cx.globalAlpha = .4 + .6 * Math.abs(Math.sin(t / 1000 + s.p));
+      cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 7); cx.fill();
+    });
+    cx.globalAlpha = 1;
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+const seen = { book: 0, audio: 0 };
+function go(id) {
+  stopAudio();
+  document.querySelectorAll('.scr').forEach(s => s.classList.remove('on'));
+  $(id).classList.add('on');
+  if (id !== 's0') { mode = 'stars'; $('skip').style.display = 'none'; }
+  if (id === 's4') startMusic('book');
+  else if (id === 's7') startMusic('heart');
+  else stopMusic();
+}
+
+function refresh3() {
+  const a = seen.book || seen.audio;
+  $('o-book').classList.toggle('done', !!seen.book);
+  $('o-aud').classList.toggle('done', !!seen.audio);
+  $('q3').textContent = !a ? 'Que veux-tu découvrir ?' : (seen.book && seen.audio ? 'Tu as tout découvert 💗' : 'Tu peux aussi découvrir l’autre 💗');
+  $('toL').style.display = a ? '' : 'none';
+}
+
+function toLetters() { go('s6'); showLetter(0); }
+function after(k) { seen[k] = 1; if (seen.book && seen.audio) toLetters(); else { go('s3'); refresh3(); } }
+
+let ac, mt, bg, muted = false;
+function stopMusic() {
+  clearInterval(mt);
+  if (bg) { bg.pause(); bg = null; }
+  $('mute').style.display = 'none';
+}
+
+function stopAudio() {
+  if (cur) {
+    cur.pause();
+    cur.currentTime = 0;
+    cur = null;
+  }
+  if (curBtn) {
+    curBtn.textContent = '▶';
+    curBtn = null;
+  }
+}
+
+function note(f, v = .09, d = 1.6) {
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+  o.type = 'triangle'; o.frequency.value = f;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g); g.connect(ac.destination); o.start(); o.stop(t + d + .05);
+}
+
+function startMusic(k) {
+  stopMusic(); $('mute').style.display = 'block';
+  if (CFG.music[k]) {
+    bg = new Audio(CFG.music[k]); bg.loop = true; bg.muted = muted; bg.play().catch(() => {});
+    return;
+  }
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) { return; }
+  const ch = [[261.6, 329.6, 392, 523.3], [220, 261.6, 329.6, 440], [174.6, 220, 261.6, 349.2], [196, 246.9, 293.7, 392]], pat = [0, 1, 2, 3, 2, 1, 3, 2];
+  let i = 0;
+  mt = setInterval(() => {
+    if (muted || document.hidden || ac.state !== 'running') return;
+    const c = ch[Math.floor(i / 8) % 4];
+    note(c[pat[i % 8]]);
+    if (i % 8 === 0) note(c[0] / 2, .1, 2.4);
+    i++;
+  }, k === 'heart' ? 380 : 480);
+}
+
+$('mute').onclick = () => {
+  muted = !muted; $('mute').textContent = muted ? '🔇' : '🔊';
+  if (bg) bg.muted = muted;
+};
+
+let cur = null, curBtn = null;
+function hush() {
+  if (ac && ac.state === 'running') ac.suspend();
+  if (bg) bg.pause();
+  if (cur) cur.pause();
+}
+function unhush() {
+  if (mt && ac && ac.state === 'suspended') ac.resume();
+  if (bg && bg.paused) bg.play().catch(() => {});
+}
+document.addEventListener('visibilitychange', () => document.hidden ? hush() : unhush());
+addEventListener('pagehide', hush);
+
+const seq = ['3', '2', '1', 'HAPPY', 'BIRTHDAY', 'TO', CFG.name, '♥'];
+let si = 0, tm;
+function step() {
+  if (si >= seq.length) { go('s1'); return; }
+  const b = $('big'); b.textContent = seq[si]; b.style.animation = 'none'; b.offsetHeight; b.style.animation = 'in .6s ease';
+  si++; tm = setTimeout(step, 1300);
+}
+$('skip').onclick = () => { clearTimeout(tm); go('s1'); };
+step();
+
+$('heroPh').innerHTML = CFG.heroPhoto ? `<img src="${CFG.heroPhoto}" alt="">` : '🌸';
+$('hello').textContent = CFG.hello;
+$('heroMsg').textContent = CFG.heroMsg;
+
+function openGift(){
+  const g=$('gift');
+  g.style.animation='none';
+  g.style.transition='transform .45s ease, opacity .45s ease';
+  g.style.transform='scale(1.15)';
+  setTimeout(()=>{g.style.transform='scale(1)';go('s3')},600);
+}
+
+let bk = 0, TL = 0;
+function startBook() { seen.book = 1; go('s4'); buildBook(); }
+function buildBook() {
+  const P = CFG.media;
+  TL = 1 + Math.ceil((P.length - 1) / 2);
+  bk = 0;
+  let h = `<div class="endp">♡<br>BINETOU</div>`;
+  for (let k = 0; k < TL; k++) {
+    const f = k === 0
+      ? `<div class="face cover"><div class="cvr"><span>♥</span><small>Pour toi</small></div></div>`
+      : `<div class="face">${renderMedia(P[2 * k - 1], '📷')}</div>`;
+    h += `<div class="leaf" id="lf${k}">${f}<div class="face b">${renderMedia(P[2 * k], k % 2 ? '🌷' : '💗')}</div></div>`;
+  }
+  $('book').innerHTML = h;
+  renderBook();
+}
+
+function renderBook() {
+  for (let k = 0; k < TL; k++) {
+    const e = $('lf' + k);
+    e.style.transform = k < bk ? 'rotateY(-180deg)' : 'none';
+    e.style.zIndex = k < bk ? k : TL - k;
+  }
+  $('book').classList.toggle('open', bk > 0);
+  $('bookMsg').textContent = bk === 0 ? 'Touche pour ouvrir le livre 📖' : CFG.bookTexts[(bk - 1) % CFG.bookTexts.length];
+  $('bp').style.visibility = bk > 0 ? 'visible' : 'hidden';
+  $('bn').textContent = bk === 0 ? 'Ouvrir' : bk === TL ? 'Continuer ♡' : 'Suivant ›';
+}
+
+function flipTo(d) {
+  if (d > 0 && bk === TL) { after('book'); return; }
+  bk = Math.max(0, Math.min(TL, bk + d));
+  renderBook();
+}
+
+function tapBook(e) {
+  if (bk === 0) { flipTo(1); return; }
+  const r = $('book').getBoundingClientRect();
+  flipTo(e.clientX > r.left + r.width / 2 ? 1 : -1);
+}
+
+function startAudio() {
+  seen.audio = 1; go('s5'); $('auds').innerHTML = '';
+  CFG.audios.forEach(a => {
+    const d = document.createElement('div'); d.className = 'aud';
+    d.innerHTML = `<button>▶</button><span>${a.from}</span>`;
+    const btn = d.querySelector('button');
+    btn.onclick = () => {
+      if (!a.src) { btn.textContent = '…'; setTimeout(() => btn.textContent = '▶', 900); return; }
+      if (cur && curBtn && curBtn !== btn) { cur.pause(); curBtn.textContent = '▶'; }
+      if (cur && curBtn === btn && !cur.paused) { cur.pause(); btn.textContent = '▶'; return; }
+      cur = new Audio(a.src); curBtn = btn;
+      cur.onended = () => { btn.textContent = '▶'; };
+      cur.play(); btn.textContent = '♪';
+    };
+    $('auds').appendChild(d);
+  });
+}
+
+let li = 0;
+function showLetter(i) {
+  li = i;
+  const l = CFG.letters[i];
+  $('lfrom').textContent = l.from;
+  $('ltext').textContent = l.text;
+  $('ltext').scrollTop = 0;
+  $('ln').textContent = i === CFG.letters.length - 1 ? 'Voir nos souvenirs ♡' : 'Lettre suivante';
+}
+function nextLetter() { if (li >= CFG.letters.length - 1) { go('s7'); buildHeart(); } else showLetter(li + 1); }
+
+function buildHeart() {
+  const hi = $('hi'); if (hi.children.length) return;
+  const n = 26;
+  for (let k = 0; k < n; k++) {
+    const t = k / n * Math.PI * 2;
+    const x = 16 * Math.sin(t) ** 3;
+    const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+    const d = document.createElement('div'); d.className = 'tile';
+    d.style.left = (50 + x * 2.6 - 7.5) + '%';
+    d.style.top = (46 + y * 2.8 - 9) + '%';
+    d.style.transform = `rotate(${(Math.random() * 30 - 15).toFixed(0)}deg) translateZ(${(Math.random() * 50 - 25).toFixed(0)}px)`;
+    d.style.animationDelay = (Math.random() * 2) + 's';
+    d.innerHTML = renderMedia(CFG.media[k % CFG.media.length], '💗');
+    hi.appendChild(d);
+  }
+  $('end').textContent = CFG.end;
+}
+</script>
+</body>
+</html>
